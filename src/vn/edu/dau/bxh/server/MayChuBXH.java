@@ -14,38 +14,51 @@ import java.util.concurrent.Executors;
 
 public class MayChuBXH implements AutoCloseable {
     private final BangXepHang bxh = new BangXepHang();
-    private final LuuTruCsv luuTru = new LuuTruCsv(Path.of("data", "tran-dau.csv"));
-    private final Path tepDoi = Path.of("data", "doi.csv");
+    private final LuuTruCsv luuTru;
+    private final Path tepDoi;
+    private final Path tepXuatBang;
     private final CopyOnWriteArrayList<PhienKhach> watchers = new CopyOnWriteArrayList<>();
+    private final CopyOnWriteArrayList<PhienKhach> clients = new CopyOnWriteArrayList<>();
     private final ExecutorService pool = Executors.newCachedThreadPool();
     private final Object broadcastLock = new Object();
     private volatile boolean chay = true;
     private ServerSocket server;
 
-    public MayChuBXH() throws IOException, KetQuaKhongHopLeException {
+    public MayChuBXH() throws IOException, KetQuaKhongHopLeException { this(Path.of("data")); }
+
+    public MayChuBXH(Path dataDir) throws IOException, KetQuaKhongHopLeException {
+        luuTru = new LuuTruCsv(dataDir.resolve("tran-dau.csv"));
+        tepDoi = dataDir.resolve("doi.csv");
+        tepXuatBang = dataDir.resolve("bang-xep-hang.csv");
         for (var d : luuTru.docDoi(tepDoi)) bxh.napDoi(d);
         for (Tran t : luuTru.doc()) bxh.themTran(t);
     }
 
     public BangXepHang bang() { return bxh; }
+    public Path tepXuatBang() { return tepXuatBang; }
     public synchronized void luu() throws IOException { luuTru.ghi(bxh.cacTran()); }
     public synchronized void luuDoi() throws IOException { luuTru.ghiDoi(tepDoi, bxh.cacDoi()); }
 
     public void batDau(int port) throws IOException {
-        server = new ServerSocket(port);
-        System.out.println("May chu BXH dang nghe cong " + port);
-        while (chay) {
-            try {
-                Socket client = server.accept();
-                pool.execute(new PhienKhach(client, this));
-            } catch (IOException e) {
-                if (chay) throw e;
+        try (ServerSocket listening = new ServerSocket(port)) {
+            server = listening;
+            System.out.println("May chu BXH dang nghe cong " + listening.getLocalPort());
+            while (chay) {
+                try {
+                    Socket client = listening.accept();
+                    PhienKhach session = new PhienKhach(client, this);
+                    clients.add(session);
+                    pool.execute(session);
+                } catch (IOException e) {
+                    if (chay) throw e;
+                }
             }
         }
     }
 
     public void dangKy(PhienKhach p) { watchers.addIfAbsent(p); }
     public void huyDangKy(PhienKhach p) { watchers.remove(p); }
+    public void ketThucPhien(PhienKhach p) { watchers.remove(p); clients.remove(p); }
 
     public void phatBang() {
         synchronized (broadcastLock) {
@@ -56,7 +69,7 @@ public class MayChuBXH implements AutoCloseable {
     @Override public void close() throws IOException {
         chay = false;
         if (server != null) server.close();
-        for (PhienKhach p : watchers) p.dong();
+        for (PhienKhach p : clients) p.dong();
         pool.shutdownNow();
         luu();
     }

@@ -19,8 +19,8 @@ src/vn/edu/dau/bxh/
   protocol/    GiaoThuc
   server/      MayChuBXH, PhienKhach
   client/      TrongTai, KhachXem
-test/          kiểm thử không phụ thuộc thư viện ngoài
-docs/          chức năng
+test/          kiểm thử nghiệp vụ, đồng thời và TCP/lưu trữ
+docs/          chức năng, kết quả kiểm thử, sơ đồ trong so-do.md
 data/          dữ liệu CSV được tạo khi chạy
 ```
 
@@ -52,10 +52,21 @@ java -jar bxh.jar 5000
 
 ## Kiểm thử
 
+Chạy toàn bộ test bằng một lệnh trên Windows:
+
+```cmd
+.\kiemthu.bat
+```
+
+Script biên dịch sạch, chạy kiểm thử chức năng và TCP/lưu trữ, rồi chạy kiểm thử
+đồng thời năm lần. Kết quả được ghi ở `docs/ket-qua-kiem-thu.txt`. Lệnh tương
+đương thủ công:
+
 ```powershell
 javac -encoding UTF-8 -d out (Get-ChildItem -Recurse src,test -Filter *.java | ForEach-Object FullName)
 java -cp out vn.edu.dau.bxh.test.TestXepHang
 java -cp out vn.edu.dau.bxh.test.TestDongThoi
+java -cp out vn.edu.dau.bxh.test.TestTcpVaLuuTru
 ```
 
 ## Tiêu chí xếp hạng

@@ -2,4 +2,5 @@ out/
 *.class
 bxh.jar
 data/*.csv
+sources.txt
 /đề bài/

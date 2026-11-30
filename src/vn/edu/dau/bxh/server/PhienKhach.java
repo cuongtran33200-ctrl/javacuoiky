@@ -33,7 +33,7 @@ public class PhienKhach implements Runnable {
         } catch (IOException e) {
             System.err.println("Client disconnected: " + e.getMessage());
         } finally {
-            server.huyDangKy(this);
+            server.ketThucPhien(this);
         }
     }
 
@@ -59,7 +59,7 @@ public class PhienKhach implements Runnable {
                     for (String s : GiaoThuc.lich(SinhLichVongTron.sinh(Arrays.asList(p).subList(1, p.length)))) gui(s);
                 }
                 case "EXPORT" -> {
-                    Path file = Path.of("data", "bang-xep-hang.csv");
+                    Path file = server.tepXuatBang();
                     Files.createDirectories(file.getParent());
                     Files.writeString(file, GiaoThuc.csvBang(server.bang()), StandardCharsets.UTF_8);
                     gui("OK EXPORTED " + file);

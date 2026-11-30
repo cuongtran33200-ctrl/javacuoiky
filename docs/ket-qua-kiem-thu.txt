@@ -1,0 +1,15 @@
+Test run 30/11/2026 16:40:49,56
+TestXepHang: PASS
+May chu BXH dang nghe cong 64776
+TestTcpVaLuuTru: PASS
+Concurrent run 1
+TestDongThoi: PASS (800 matches)
+Concurrent run 2
+TestDongThoi: PASS (800 matches)
+Concurrent run 3
+TestDongThoi: PASS (800 matches)
+Concurrent run 4
+TestDongThoi: PASS (800 matches)
+Concurrent run 5
+TestDongThoi: PASS (800 matches)
+RESULT: PASS
