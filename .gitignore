@@ -1,0 +1,5 @@
+out/
+*.class
+bxh.jar
+data/*.csv
+/đề bài/
