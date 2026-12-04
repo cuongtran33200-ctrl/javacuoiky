@@ -1,6 +1,7 @@
-Test run 30/11/2026 16:40:49,56
+Test run 04/12/2026 15:38:51,00
 TestXepHang: PASS
-May chu BXH dang nghe cong 64776
+May chu BXH dang nghe cong 52455
+Client disconnected: Socket closed
 TestTcpVaLuuTru: PASS
 Concurrent run 1
 TestDongThoi: PASS (800 matches)

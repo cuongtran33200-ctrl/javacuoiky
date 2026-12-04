@@ -50,33 +50,37 @@ public class BangXepHang {
             else if (t.banNha() < t.banKhach()) { k.diem += 3; k.thang++; n.thua++; }
             else { n.diem++; k.diem++; n.hoa++; k.hoa++; }
         });
-        List<ThongKe> rows = new ArrayList<>(tk.values());
-        rows.sort(Comparator.comparingInt((ThongKe s) -> s.diem).reversed()
-                .thenComparing(Comparator.comparingInt(ThongKe::hieuSo).reversed())
-                .thenComparing(Comparator.comparingInt((ThongKe s) -> s.banThang).reversed())
-                .thenComparing(s -> s.doi.ma(), String.CASE_INSENSITIVE_ORDER));
+        List<DongXepHang> rows = tk.values().stream()
+                .map(s -> new DongXepHang(0, s.doi.ma(), s.doi.ten(),
+                        s.soTran, s.thang, s.hoa, s.thua, s.banThang, s.banThua, s.diem))
+                .sorted(QuyTacXepHang.CO_BAN)
+                .toList();
         int i = 0;
         List<DongXepHang> result = new ArrayList<>();
         while (i < rows.size()) {
             int j = i + 1;
-            while (j < rows.size() && rows.get(i).bangNgoai(rows.get(j))) j++;
-            List<ThongKe> group = rows.subList(i, j);
-            Map<String, int[]> mini = tinhDoiDau(group);
-            group.sort(Comparator.comparingInt((ThongKe s) -> mini.get(s.doi.ma())[0]).reversed()
-                    .thenComparing(Comparator.comparingInt((ThongKe s) -> mini.get(s.doi.ma())[1]).reversed())
-                    .thenComparing(Comparator.comparingInt((ThongKe s) -> mini.get(s.doi.ma())[2]).reversed())
-                    .thenComparing(s -> s.doi.ma(), String.CASE_INSENSITIVE_ORDER));
-            for (ThongKe s : group) result.add(new DongXepHang(result.size() + 1, s.doi.ma(), s.doi.ten(),
-                    s.soTran, s.thang, s.hoa, s.thua, s.banThang, s.banThua, s.diem));
+            while (j < rows.size() && bangNgoai(rows.get(i), rows.get(j))) j++;
+            List<DongXepHang> group = new ArrayList<>(rows.subList(i, j));
+            Map<String, int[]> mini = tinhDoiDau(group.stream().map(DongXepHang::maDoi).toList());
+            group.sort(Comparator.comparingInt((DongXepHang s) -> mini.get(s.maDoi())[0]).reversed()
+                    .thenComparing(Comparator.comparingInt((DongXepHang s) -> mini.get(s.maDoi())[1]).reversed())
+                    .thenComparing(Comparator.comparingInt((DongXepHang s) -> mini.get(s.maDoi())[2]).reversed())
+                    .thenComparing(DongXepHang::maDoi, String.CASE_INSENSITIVE_ORDER));
+            for (DongXepHang s : group) result.add(new DongXepHang(result.size() + 1, s.maDoi(), s.tenDoi(),
+                    s.soTran(), s.thang(), s.hoa(), s.thua(), s.banThang(), s.banThua(), s.diem()));
             i = j;
         }
         return List.copyOf(result);
     }
 
-    private Map<String, int[]> tinhDoiDau(List<ThongKe> group) {
-        Set<String> ids = group.stream().map(s -> s.doi.ma().toLowerCase(Locale.ROOT)).collect(Collectors.toSet());
+    private boolean bangNgoai(DongXepHang a, DongXepHang b) {
+        return a.diem() == b.diem() && a.hieuSo() == b.hieuSo() && a.banThang() == b.banThang();
+    }
+
+    private Map<String, int[]> tinhDoiDau(List<String> group) {
+        Set<String> ids = group.stream().map(s -> s.toLowerCase(Locale.ROOT)).collect(Collectors.toSet());
         Map<String, int[]> totals = new TreeMap<>(String.CASE_INSENSITIVE_ORDER);
-        group.forEach(s -> totals.put(s.doi.ma(), new int[3]));
+        group.forEach(ma -> totals.put(ma, new int[3]));
         tran.stream().filter(t -> ids.contains(t.doiNha().toLowerCase(Locale.ROOT))
                 && ids.contains(t.doiKhach().toLowerCase(Locale.ROOT))).forEach(t -> {
             int[] n = totals.get(t.doiNha()), k = totals.get(t.doiKhach());
@@ -93,7 +97,5 @@ public class BangXepHang {
         final Doi doi; int soTran, thang, hoa, thua, banThang, banThua, diem;
         ThongKe(Doi doi) { this.doi = doi; }
         void ghi(int f, int a) { soTran++; banThang += f; banThua += a; }
-        int hieuSo() { return banThang - banThua; }
-        boolean bangNgoai(ThongKe x) { return diem == x.diem && hieuSo() == x.hieuSo() && banThang == x.banThang; }
     }
 }

@@ -1,7 +1,7 @@
 package vn.edu.dau.bxh.server;
 
 import vn.edu.dau.bxh.core.SinhLichVongTron;
-import vn.edu.dau.bxh.exception.KetQuaKhongHopLeException;
+import vn.edu.dau.bxh.model.Lenh;
 import vn.edu.dau.bxh.model.Tran;
 import vn.edu.dau.bxh.protocol.GiaoThuc;
 import java.io.*;
@@ -10,7 +10,6 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Arrays;
-import java.util.List;
 
 public class PhienKhach implements Runnable {
     private final Socket socket;
@@ -40,32 +39,33 @@ public class PhienKhach implements Runnable {
     private boolean xuLy(String line) {
         if (line.isEmpty()) { gui("ERR Empty command"); return true; }
         String[] p = line.split("\\s+");
+        Lenh lenh = docLenh(p[0]);
+        if (lenh == null) { gui("ERR Unknown command"); return true; }
         try {
-            switch (p[0].toUpperCase()) {
-                case "TEAM" -> { can(p, 3); server.bang().themDoi(p[1], p[2]); server.luuDoi(); gui("OK TEAM " + p[1]); }
-                case "SUBMIT" -> {
+            switch (lenh) {
+                case TEAM -> { can(p, 3); server.bang().themDoi(p[1], p[2]); server.luuDoi(); gui("OK TEAM " + p[1]); }
+                case SUBMIT -> {
                     can(p, 5);
                     server.bang().themTran(new Tran(p[1], p[2], Integer.parseInt(p[3]), Integer.parseInt(p[4])));
                     server.luu(); gui("OK RESULT"); server.phatBang();
                 }
-                case "STANDINGS" -> { for (String s : GiaoThuc.bang(server.bang())) gui(s); }
-                case "HISTORY" -> { can(p, 3); for (String s : GiaoThuc.lichSu(server.bang().lichSu(p[1], p[2]))) gui(s); }
-                case "WATCH" -> {
+                case STANDINGS -> { for (String s : GiaoThuc.bang(server.bang())) gui(s); }
+                case HISTORY -> { can(p, 3); for (String s : GiaoThuc.lichSu(server.bang().lichSu(p[1], p[2]))) gui(s); }
+                case WATCH -> {
                     if (p.length != 1) throw new IllegalArgumentException("Usage: WATCH");
                     watcher = true; server.dangKy(this); gui("OK WATCH"); guiBangNoiBo();
                 }
-                case "SCHEDULE" -> {
+                case SCHEDULE -> {
                     if (p.length < 3) throw new IllegalArgumentException("Usage: SCHEDULE team1 team2 ...");
                     for (String s : GiaoThuc.lich(SinhLichVongTron.sinh(Arrays.asList(p).subList(1, p.length)))) gui(s);
                 }
-                case "EXPORT" -> {
+                case EXPORT -> {
                     Path file = server.tepXuatBang();
                     Files.createDirectories(file.getParent());
                     Files.writeString(file, GiaoThuc.csvBang(server.bang()), StandardCharsets.UTF_8);
                     gui("OK EXPORTED " + file);
                 }
-                case "QUIT" -> { gui("BYE"); return false; }
-                default -> gui("ERR Unknown command");
+                case QUIT -> { gui("BYE"); return false; }
             }
         } catch (Exception e) {
             gui("ERR " + safe(e.getMessage()));
@@ -74,6 +74,10 @@ public class PhienKhach implements Runnable {
     }
 
     private void can(String[] p, int n) { if (p.length != n) throw new IllegalArgumentException("Wrong number of arguments"); }
+    private Lenh docLenh(String token) {
+        try { return Lenh.tuChuoi(token); }
+        catch (IllegalArgumentException e) { return null; }
+    }
     private String safe(String s) { return s == null ? "Invalid input" : s.replace('\n', ' ').replace('\r', ' '); }
     private synchronized void gui(String line) { if (out != null) out.println(line); }
     private void guiBangNoiBo() { for (String s : GiaoThuc.bang(server.bang())) gui(s); }
