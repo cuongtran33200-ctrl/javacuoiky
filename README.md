@@ -21,6 +21,8 @@ src/vn/edu/dau/bxh/
   client/      TrongTai, KhachXem
 test/          kiểm thử nghiệp vụ, đồng thời và TCP/lưu trữ
 docs/          chức năng, kết quả kiểm thử, sơ đồ trong so-do.md
+bao-cao/       báo cáo LaTeX (XeLaTeX, xem bao-cao/HUONG-DAN.md)
+khai-bao-AI.md phiếu khai báo sử dụng công cụ AI
 data/          dữ liệu CSV được tạo khi chạy
 ```
 
@@ -73,3 +75,19 @@ java -cp out vn.edu.dau.bxh.test.TestTcpVaLuuTru
 
 Điểm (thắng 3, hòa 1), hiệu số, bàn thắng, sau đó mini-table đối đầu của nhóm
 còn hòa; mã đội là tiêu chí cuối cùng. Mỗi cặp đội chỉ có một kết quả duy nhất.
+
+## Hồ sơ nộp bài
+
+- `bao-cao/` — mã nguồn báo cáo LaTeX. Build bằng
+  `latexmk -xelatex do-an.tex` trong thư mục `bao-cao/`, hoặc upload zip lên
+  Overleaf và chọn XeLaTeX.
+- `khai-bao-AI.md` — phiếu khai báo công cụ AI.
+- `docs/danh-sach-chuc-nang.md` — bảng chức năng, trường hợp biên, kỹ thuật.
+- `docs/ket-qua-kiem-thu.txt` — kết quả lần chạy `kiemthu.bat` gần nhất.
+
+## Xử lý lỗi
+
+Mọi lỗi nghiệp vụ và lỗi dữ liệu đều ném `KetQuaKhongHopLeException`. Lớp này
+kế thừa `IllegalArgumentException`, nên dùng được ngay trong compact constructor
+của record mà vẫn là ngoại lệ tự định nghĩa của ứng dụng và được `PhienKhach`
+bắt riêng để trả `ERR ...`.

@@ -1,0 +1,78 @@
+% ---------------------------------------------------------------------
+%  PHỤ LỤC
+% ---------------------------------------------------------------------
+\chapter{Phụ lục}
+\markboth{Phụ lục}{}
+
+\section*{A. Hướng dẫn cài đặt và chạy chương trình}
+\phantomsection
+\addcontentsline{toc}{section}{A. Hướng dẫn cài đặt và chạy chương trình}
+
+Yêu cầu JDK 17 trở lên. Giả sử \code{\$jdk} là thư mục JRE chứa
+\code{bin/javac.exe} (hoặc \code{javac} đã có trên \code{PATH}).
+
+\begin{lstlisting}[language=bash, caption={Biên dịch và chạy ứng dụng.}]
+# 1. Compile all sources into out/ (Windows PowerShell)
+javac -encoding UTF-8 -d out (Get-ChildItem -Recurse src,test -Filter *.java | ForEach-Object FullName)
+
+# 2. Start the server (port 5000)
+java -cp out vn.edu.dau.bxh.server.MayChuBXH 5000
+
+# 3. In another terminal, start a viewer
+java -cp out vn.edu.dau.bxh.client.KhachXem 127.0.0.1 5000
+
+# 4. In another terminal, start a referee and type commands
+java -cp out vn.edu.dau.bxh.client.TrongTai 127.0.0.1 5000
+
+# 5. Run all tests with one command (Windows)
+kiemthu.bat
+
+# 6. Package as jar
+jar --create --file bxh.jar --main-class vn.edu.dau.bxh.server.MayChuBXH -C out .
+java -jar bxh.jar 5000
+\end{lstlisting}
+
+\section*{B. Bảng tự kiểm trước khi nộp}
+\phantomsection
+\addcontentsline{toc}{section}{B. Bảng tự kiểm trước khi nộp}
+
+Trước khi nộp, tự đánh dấu vào từng ô dưới đây.
+
+\begin{tukiem}
+  \item Máy chủ chạy được trên máy khác, không chỉ trên máy của em.
+  \item Bảy lệnh giao thức đều chạy đúng trên dữ liệu thử.
+  \item Đã chạy \code{kiemthu.bat} và không mất trận khi nhiều trọng tài gửi
+        đồng thời; kết quả ghi ở \code{docs/ket-qua-kiem-thu.txt}.
+  \item Mã nguồn nằm trên kho \code{git} công khai
+        \code{github.com/cuongtran33200-ctrl/javacuoiky}.
+  \item Có tệp \code{README.md} hướng dẫn cách chạy, đóng gói được thành jar.
+  \item Có đủ record, enum, ngoại lệ tự định nghĩa và \code{try-with-resources}
+        khi mở tệp và socket.
+  \item Mọi hình, bảng đều có chú thích, có nhãn và được nhắc tới trong thân.
+  \item Đã khai báo phần dùng công cụ AI trong \code{khai-bao-AI.pdf}.
+  \item Đã xoá hết hộp gợi ý, khối nội dung mẫu và sổ tra cứu quy cách trình bày.
+\end{tukiem}
+
+\begin{luuy}
+Trước khi nộp hãy tìm trong bản PDF xem còn dòng chữ xám \emph{NỘI DUNG MẪU}
+nào sót lại không.
+\end{luuy}
+
+\section*{C. Nhận xét của giảng viên hướng dẫn}
+\phantomsection
+\addcontentsline{toc}{section}{C. Nhận xét của giảng viên hướng dẫn}
+
+\khungnhanxet[7.5cm]
+
+\vspace{0.8em}
+\noindent\begin{minipage}[t]{0.5\textwidth}
+\color{daunavy}
+{\color{daumaroon}\bfseries Điểm số}
+
+\vspace{0.7em}
+\dongchamnhan{Bằng số:}
+
+\vspace{0.9em}
+\dongchamnhan{Bằng chữ:}
+\end{minipage}\hfill
+\okyten{\dauGVHD}{Giảng viên hướng dẫn}

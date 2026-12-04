@@ -1,0 +1,130 @@
+% ---------------------------------------------------------------------
+%  CHƯƠNG 4 — CÀI ĐẶT VÀ THỬ NGHIỆM
+% ---------------------------------------------------------------------
+\chapter{Cài đặt và thử nghiệm}
+\label{ch:caidat}
+
+\begin{muctieu}
+Chương này mô tả môi trường, cấu trúc gói và các đoạn mã cốt lõi thể hiện kỹ
+thuật bắt buộc, kèm cách chạy demo.
+\end{muctieu}
+
+\section{Môi trường triển khai}
+
+Hệ thống phát triển trên Windows~11, JDK~21 (Temurin), chỉ dùng thư viện chuẩn.
+Mã nguồn quản lý bằng \code{git} và tổ chức theo gói dưới thư mục \code{src/}.
+
+\section{Cấu trúc gói}
+
+\begin{lstlisting}[language=bash, caption={Cấu trúc thư mục mã nguồn.}]
+src/vn/edu/dau/bxh/
+  model/      Tran, Doi, DongXepHang, Lenh
+  exception/  KetQuaKhongHopLeException
+  core/       BangXepHang, QuyTacXepHang, SinhLichVongTron
+  protocol/   GiaoThuc
+  luutru/     LuuTruCsv
+  server/     MayChuBXH, PhienKhach
+  client/     KhachXem, TrongTai
+test/vn/edu/dau/bxh/test/
+              TestXepHang, TestDongThoi, TestTcpVaLuuTru
+\end{lstlisting}
+
+\section{Kỹ thuật bắt buộc và đoạn mã}
+
+\textbf{Comparator thenComparing.} Ba tiêu chí điểm, hiệu số, bàn thắng được
+ghép bằng \code{thenComparing}; cùng ba chỉ số thì lấy mã đội cho ổn định.
+
+\begin{lstlisting}[language=Java, caption={Quy tắc xếp hạng bằng thenComparing.}]
+public static final Comparator<DongXepHang> CO_BAN =
+        Comparator.comparingInt(DongXepHang::diem).reversed()
+                .thenComparing(Comparator.comparingInt(DongXepHang::hieuSo).reversed())
+                .thenComparing(Comparator.comparingInt(DongXepHang::banThang).reversed())
+                .thenComparing(DongXepHang::maDoi, String.CASE_INSENSITIVE_ORDER);
+\end{lstlisting}
+
+\textbf{Record trận và xác thực.} \code{Tran} là record bất biến; hàm tạo
+compact ném ngoại lệ tự định nghĩa khi dữ liệu vô lý.
+
+\begin{lstlisting}[language=Java, caption={Record Tran với xác thực trong compact constructor.}]
+public record Tran(String doiNha, String doiKhach, int banNha, int banKhach) {
+    public Tran {
+        if (doiNha.equalsIgnoreCase(doiKhach))
+            throw new KetQuaKhongHopLeException("Mot doi khong dau voi chinh minh");
+        if (banNha < 0 || banKhach < 0)
+            throw new KetQuaKhongHopLeException("Ti so khong duoc am");
+    }
+}
+\end{lstlisting}
+
+\textbf{Map đội và synchronized.} \code{BangXepHang} giữ \code{Map} đội và lịch
+sử; mỗi thao tác ghi đều \code{synchronized}.
+
+\begin{lstlisting}[language=Java, caption={Nhập kết quả an toàn luồng.}]
+public synchronized void themTran(Tran moi) {
+    if (!doi.containsKey(moi.doiNha()) || !doi.containsKey(moi.doiKhach())) {
+        throw new KetQuaKhongHopLeException("Can dang ky hai doi truoc");
+    }
+    if (tran.stream().anyMatch(t -> cungCapDoi(t, moi))) {
+        throw new KetQuaKhongHopLeException("Hai doi da co ket qua doi dau");
+    }
+    tran.add(moi);
+}
+\end{lstlisting}
+
+\textbf{CopyOnWriteArrayList khách xem và socket đa luồng.} Máy chủ nhận kết
+nối bằng \code{ServerSocket}, mỗi khách một luồng qua \code{ExecutorService};
+broadcast đi qua \code{CopyOnWriteArrayList} dưới một khoá riêng.
+
+\begin{lstlisting}[language=Java, caption={Phát broadcast an toàn cho khách xem.}]
+private final CopyOnWriteArrayList<PhienKhach> watchers = new CopyOnWriteArrayList<>();
+private final Object broadcastLock = new Object();
+
+public void phatBang() {
+    synchronized (broadcastLock) {
+        for (PhienKhach p : watchers) if (!p.guiBang()) watchers.remove(p);
+    }
+}
+\end{lstlisting}
+
+\textbf{try-with-resources khi mở tệp và socket.} \code{LuuTruCsv} mở tệp CSV bằng
+\code{try-with-resources}; \code{PhienKhach} mở socket và luồng nhập xuất cùng
+cách, \code{MayChuBXH} mở \code{ServerSocket} trong try-with-resources, đảm bảo
+đóng ngay cả khi có ngoại lệ.
+
+\section{Giao thức và demo}
+
+Biên dịch rồi chạy ba tiến trình: máy chủ, một trọng tài và một khán giả.
+
+\begin{lstlisting}[language=bash, caption={Biên dịch và chạy.}]
+javac -encoding UTF-8 -d out (Get-ChildItem -Recurse src,test -Filter *.java | ForEach-Object FullName)
+java -cp out vn.edu.dau.bxh.server.MayChuBXH 5000
+java -cp out vn.edu.dau.bxh.client.KhachXem 127.0.0.1 5000
+java -cp out vn.edu.dau.bxh.client.TrongTai 127.0.0.1 5000
+\end{lstlisting}
+
+Trong client trọng tài gõ:
+\begin{lstlisting}[language=bash]
+TEAM HaNoi HaNoi
+TEAM HaiPhong HaiPhong
+TEAM DaNang DaNang
+TEAM Hue Hue
+SUBMIT HaNoi HaiPhong 2 1
+SUBMIT DaNang Hue 0 0
+STANDINGS
+HISTORY HaNoi HaiPhong
+SCHEDULE HaNoi HaiPhong DaNang Hue
+EXPORT
+QUIT
+\end{lstlisting}
+
+\section{Kiểm thử}
+
+Có ba lớp kiểm thử, chạy chung bằng \code{kiemthu.bat}.
+\code{TestXepHang} kiểm tra 32 phép: thứ tự xếp hạng, tiêu chí phụ, phá đồng
+hạng bằng đối đầu, lịch sử đối đầu, chặn dữ liệu vô lý (tỉ số âm, cùng đội, tên
+có khoảng trắng, đội chưa đăng ký), sinh lịch vòng tròn và ghi/đọc CSV.
+\code{TestDongThoi} tạo tám luồng trọng tài gửi 800 trận đồng thời và kiểm tra
+không mất trận cùng cân đối các tổng. \code{TestTcpVaLuuTru} dựng máy chủ thật
+trên cổng ngẫu nhiên, kiểm tra \code{WATCH} nhận bảng, \code{TEAM},
+\code{SUBMIT}, \code{EXPORT}, lệnh sai, tỷ số âm, kết quả trùng và việc khôi
+phục dữ liệu sau khi khởi động lại. Chi tiết số liệu ở Chương~\ref{ch:ketqua}.
