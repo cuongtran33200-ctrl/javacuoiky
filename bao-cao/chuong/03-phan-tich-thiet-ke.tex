@@ -55,11 +55,13 @@ Mỗi lệnh một dòng, phân tách bằng khoảng trắng. Câu trả lời 
 đóng khung bằng một dòng tiêu đề chứa số dòng kế tiếp, ví dụ
 \code{STANDINGS <n>}. Bảng~\ref{tab:lenh} liệt kê đầy đủ các lệnh.
 
-\begin{table}[H]
+\begin{table}[!ht]
+\small
+\renewcommand{\arraystretch}{0.9}
 \centering
 \caption{Bảng lệnh giao thức.}
 \label{tab:lenh}
-\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}>{\bfseries\color{daunavy}}l >{\color{daumaroon}}l l}
+\begin{tabular}{@{}>{\bfseries\color{daunavy}\raggedright\arraybackslash}p{0.16\textwidth}>{\color{daumaroon}\raggedright\arraybackslash}p{0.30\textwidth}>{\color{daunavy}\raggedright\arraybackslash}p{0.48\textwidth}@{}}
 \toprule
 \rowcolor{gray100}\bfseries\color{daunavy}Lệnh & \bfseries\color{daumaroon}Tham số & \bfseries\color{daunavy}Phản hồi \\
 \midrule
@@ -72,7 +74,8 @@ EXPORT   & -- & \code{OK <tệp>}, ghi CSV lịch sử và bảng xếp hạng \
 SCHEDULE & các đội (biến thiên, $\geq$ 2) & \code{SCHEDULE <n>} và $n$ dòng lịch vòng tròn \\
 QUIT     & -- & \code{BYE}, đóng kết nối \\
 \bottomrule
-\end{tabular*}
+\end{tabular}
+\normalsize
 \end{table}
 
 \section{Thiết kế dữ liệu}
@@ -94,33 +97,86 @@ Hình~\ref{fig:lop} trình bày sơ đồ lớp chính. Tầng dữ liệu (\cod
 biết gì về mạng; tầng lõi (\code{core}) tính toán xếp hạng; tầng mạng
 (\code{server}) chỉ là lớp mỏng gọi vào tầng lõi.
 
+
 \begin{figure}[H]
 \centering
 \resizebox{\textwidth}{!}{%
-\begin{tikzpicture}[node distance=8mm and 12mm]
-  \node[clsbox] (tran) {Tran (record)};
-  \node[clsbox, right=of tran] (doi) {Doi};
-  \node[clsbox, right=of doi] (dxh) {DongXepHang (record)};
-  \node[clsbox, below=of tran] (bxh) {BangXepHang};
-  \node[clsbox, right=of bxh] (qt) {QuyTacXepHang};
-  \node[clsbox, below=of bxh] (gt) {GiaoThuc};
-  \node[clsbox, right=of gt] (lt) {LuuTruCsv};
-  \node[clsbox, right=of qt] (mc) {MayChuBXH};
-  \node[clsbox, below=of mc] (pk) {PhienKhach};
-  \draw[flowarr] (bxh) -- (tran);
-  \draw[flowarr] (bxh) -- (doi);
-  \draw[flowarr] (doi) -- (dxh);
-  \draw[flowarr] (bxh) -- (qt);
-  \draw[flowarr] (qt) -- (dxh);
-  \draw[flowarr] (mc) -- (bxh);
-  \draw[flowarr] (mc) -- (gt);
-  \draw[flowarr] (mc) -- (lt);
-  \draw[flowarr] (pk) -- (gt);
-  \draw[flowarr] (mc) -- (pk);
-\end{tikzpicture}}
-\caption{Sơ đồ lớp: tầng model, core, protocol, luutru, server.}
+\begin{tikzpicture}[
+    clsbox/.style={
+        draw=red!70!black,
+        rounded corners=2pt,
+        minimum height=0.65cm,
+        inner sep=5pt,
+        font=\small
+    },
+    flowarr/.style={
+        ->,
+        >=stealth,
+        draw=red!70!black,
+        line width=0.8pt
+    }
+]
+
+% ===== TẦNG 1 =====
+\node[clsbox] (tran) at (0,0) {Tran (record)};
+\node[clsbox] (doi) at (5,0) {Doi};
+\node[clsbox] (dxh) at (10,0) {DongXepHang (record)};
+
+% ===== TẦNG 2 =====
+\node[clsbox] (bxh) at (0,-2.2) {BangXepHang};
+\node[clsbox] (qt) at (5,-2.2) {QuyTacXepHang};
+\node[clsbox] (mc) at (10,-2.2) {MayChuBXH};
+
+% ===== TẦNG 3 =====
+\node[clsbox] (gt) at (0,-4.4) {GiaoThuc};
+\node[clsbox] (lt) at (5,-4.4) {LuuTruCsv};
+\node[clsbox] (pk) at (10,-4.4) {PhienKhach};
+
+% ===== CÁC QUAN HỆ =====
+
+% BangXepHang -> Tran
+\draw[flowarr] (bxh.north) -- (tran.south);
+
+% BangXepHang -> Doi
+\draw[flowarr] (bxh.north east) -- ++(0.5,0.6)
+    -| (doi.south);
+
+% Doi -> DongXepHang
+\draw[flowarr] (doi.east) -- (dxh.west);
+
+% BangXepHang -> QuyTacXepHang
+\draw[flowarr] (bxh.east) -- (qt.west);
+
+% QuyTacXepHang -> DongXepHang
+\draw[flowarr] (qt.north east) -- ++(0.5,0.6)
+    -| (dxh.south);
+
+% MayChuBXH -> BangXepHang
+\draw[flowarr] (mc.north) -- ++(0,0.7)
+    -| (bxh.north);
+
+% MayChuBXH -> GiaoThuc
+\draw[flowarr] (mc.south west) -- ++(-0.5,-0.7)
+    -| (gt.east);
+
+% MayChuBXH -> LuuTruCsv
+\draw[flowarr] (mc.south) -- ++(0,-0.5)
+    -| (lt.north);
+
+% PhienKhach -> GiaoThuc
+\draw[flowarr] (pk.south) -- ++(0,-0.7)
+    -| (gt.south);
+
+% MayChuBXH -> PhienKhach
+\draw[flowarr] (mc.south) -- (pk.north);
+
+\end{tikzpicture}%
+}
+
+\caption{Sơ đồ lớp: tầng model, core, protocol, lưu trữ, server.}
 \label{fig:lop}
 \end{figure}
+
 
 \section{Thiết kế đồng thời}
 

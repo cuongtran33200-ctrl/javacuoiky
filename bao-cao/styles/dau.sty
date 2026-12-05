@@ -253,7 +253,9 @@
   \renewcommand{\headrule}{\hbox to\headwidth{\color{daugold}\leaders\hrule height \headrulewidth\hfill}}%
   \fancyhead[L]{\footnotesize\color{gray500}\nouppercase{\leftmark}}%
   \fancyhead[R]{\footnotesize\color{gray500}\@rname}%
-  \fancyfoot[L]{\footnotesize\color{gray500}\@stuname{} \textperiodcentered{} \@smssv}%
+  \fancyfoot[L]{\footnotesize\color{gray500}
+    Trần Viết Cường -- 2451220025\\
+    Nguyễn Xuân Công -- 2451220003}
   \fancyfoot[R]{\footnotesize\color{gray500}\thepage}%
   \renewcommand{\chaptermark}[1]{\markboth{Chương \thechapter.\ ##1}{}}%
 }
@@ -353,14 +355,17 @@
 {\fontsize{13}{20}\selectfont\setlength{\parskip}{0pt}\setlength{\parindent}{0pt}
 \begin{flushleft}
 \hspace{0.6cm}\begin{tabular}{@{}>{\bfseries\color{daunavy}}l @{\hspace{0.3cm}}c@{\hspace{0.3cm}}>{\raggedright\arraybackslash\bfseries}p{7.6cm}@{}}
-  Sinh viên thực hiện & : & \@stuname{} (\@smssv)\\[4pt]
+\multicolumn{2}{@{}l@{\hspace{0.3cm}}}{\textbf{Sinh viên thực hiện :}} &
+\begin{tabular}[t]{@{}l@{\hspace{0.5cm}}l@{}}
+\textbf{Trần Viết Cường} & \textbf{2451220025}\\[-2pt]
+\textbf{Nguyễn Xuân Công} & \textbf{2451220003}
+\end{tabular}\\[4pt]
   Lớp & : & \@slopsv\\[4pt]
   Ngành & : & \@sCouncil\\[4pt]
   Giảng viên hướng dẫn & : & \@sSupervise\\[4pt]
   Năm học & : & \@ttime\\
 \end{tabular}
 \end{flushleft}}
-
 \vfill
 \begin{center}
 {\fontsize{13}{16}\selectfont\color{daunavy} \@splace{} \textperiodcentered{} \@ttime}
@@ -395,7 +400,11 @@
     {\renewcommand{\arraystretch}{1.6}%
      \begin{tabular}{@{}>{\raggedright\arraybackslash\bfseries\color{daumaroon}}p{5.3cm} >{\raggedright\arraybackslash\color{daunavy}}p{8.6cm}@{}}
         Loại báo cáo: & \@rname\\
-        Sinh viên thực hiện: & \@stuname{} (\@smssv)\\
+        Sinh viên thực hiện: &
+        \begin{tabular}[t]{@{}l@{}}
+        Trần Viết Cường \quad 2451220025\\
+        Nguyễn Xuân Công \quad 2451220003
+        \end{tabular}\\
         Ngành: & \@sCouncil\\
         Giảng viên hướng dẫn: & \@sSupervise\\
      \end{tabular}};

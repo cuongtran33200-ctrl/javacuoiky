@@ -1,16 +1,15 @@
-Test run 04/12/2026 16:21:52,73
+Test run 04/12/2026 19:30:26,81
 TestXepHang: PASS (32 checks)
-May chu BXH dang nghe cong 55652
-Client disconnected: Socket closed
+May chu BXH dang nghe cong 59114
 TestTcpVaLuuTru: PASS
 Concurrent run 1
-TestDongThoi: PASS (800 matches, 600 wins, 200 draws, 1996 goals, 20 ms)
+TestDongThoi: PASS (800 matches, 600 wins, 200 draws, 1996 goals, 19 ms)
 Concurrent run 2
-TestDongThoi: PASS (800 matches, 600 wins, 200 draws, 1996 goals, 21 ms)
+TestDongThoi: PASS (800 matches, 600 wins, 200 draws, 1996 goals, 20 ms)
 Concurrent run 3
 TestDongThoi: PASS (800 matches, 600 wins, 200 draws, 1996 goals, 20 ms)
 Concurrent run 4
-TestDongThoi: PASS (800 matches, 600 wins, 200 draws, 1996 goals, 23 ms)
+TestDongThoi: PASS (800 matches, 600 wins, 200 draws, 1996 goals, 21 ms)
 Concurrent run 5
 TestDongThoi: PASS (800 matches, 600 wins, 200 draws, 1996 goals, 23 ms)
 RESULT: PASS
