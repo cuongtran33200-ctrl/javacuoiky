@@ -19,7 +19,7 @@ chung: mỗi trọng tài là một luồng ghi thêm một trận, mỗi khách
 \end{dinhnghia}
 
 Đồ án dùng bốn mảng kiến thức chính của học phần. Thứ nhất, cấu trúc dữ liệu
-chương~3: \code{Map} để tra cứu đội theo tên với độ phức tạp логарифmic, \code{List}
+chương~3: \code{Map} để tra cứu đội theo tên với độ phức tạp logarit, \code{List}
 để lưu lịch sử trận theo thứ tự thời gian. Thứ hai, streams và generics
 chương~2: thống kê bảng xếp hạng được tính bằng \code{stream} trên tập đội, sắp
 xếp bằng \code{Comparator} có chuỗi \code{thenComparing}. Thứ ba, lập trình
@@ -28,13 +28,39 @@ xếp bằng \code{Comparator} có chuỗi \code{thenComparing}. Thứ ba, lập
 chương~5: \code{ServerSocket}, \code{Socket}, giao thức văn bản tự định nghĩa.
 Các tính năng hiện đại của Java~6 được dùng xuyên suốt: \code{record} cho dữ
 liệu bất biến, \code{enum} cho lệnh giao thức, \code{try-with-resources} khi mở
-tệp và socket, và \code{switch} dạng biểu thức~\cite{Bloch2018}.
+tệp và socket, và \code{switch} dạng biểu thức. Các kỹ thuật này được đối chiếu
+với tài liệu chuẩn: mục~17 và~34 của \cite{Bloch2018} cho lớp bất biến và
+\code{enum}, các mục~8.10 và~14.11 của \cite{JavaSpec21} cho \code{record} và
+\code{switch} biểu thức.
 
 \begin{ghinho}
 Nguyên tắc đồng bộ được chọn là: đồng bộ ở mức một thao tác nghiệp vụ (nhập một
 trận) chứ không phải ở mức từng trường, đảm bảo nguyên tử mà vẫn để nhiều luồng
 đọc bảng xếp hạng song song.
 \end{ghinho}
+
+\subsection{Công thức tính điểm và xếp hạng}
+
+Gọi $T_i$, $H_i$ và $B_i$ lần lượt là số trận thắng, hòa và bại của đội $i$;
+$BT_i$ và $BB_i$ là tổng bàn thắng và tổng bàn bại. Điểm và hiệu số của đội
+được tính bằng
+\begin{equation}
+  D_i = 3T_i + H_i,
+  \label{eq:diem}
+\end{equation}
+\begin{equation}
+  HS_i = BT_i - BB_i.
+  \label{eq:hieuso}
+\end{equation}
+Thứ tự xếp hạng trước hết là giảm dần theo bộ ba $(D_i, HS_i, BT_i)$; nhóm còn
+đồng hạng được phân định bằng kết quả đối đầu, cuối cùng là mã đội không phân
+biệt hoa thường. Với $n$ đội đá vòng tròn một lượt, tổng số trận cần tổ chức là
+\begin{equation}
+  S = \frac{n(n-1)}{2}.
+  \label{eq:vongtron}
+\end{equation}
+Ba công thức~\eqref{eq:diem}, \eqref{eq:hieuso} và \eqref{eq:vongtron} được
+hiện thực trực tiếp trong \code{QuyTacXepHang} và \code{SinhLichVongTron}.
 
 \section{Công cụ và thư viện}
 
@@ -43,11 +69,12 @@ Bảng~\ref{tab:congcu} liệt kê các thành phần chính.
 
 \begin{table}[H]
 \centering
+\small
 \caption{Công cụ và thư viện sử dụng trong đồ án.}
 \label{tab:congcu}
-\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}>{\bfseries\color{daunavy}}l >{\color{daumaroon}}l l}
+\begin{tabular}{@{}>{\bfseries\raggedright\arraybackslash}p{0.27\textwidth}>{\raggedright\arraybackslash}p{0.18\textwidth}>{\raggedright\arraybackslash}p{0.49\textwidth}@{}}
 \toprule
-\rowcolor{gray100}\bfseries\color{daunavy}Thành phần & \bfseries\color{daumaroon}Phiên bản & \bfseries\color{daunavy}Vai trò \\
+\rowcolor{gray100}\bfseries Thành phần & \bfseries Phiên bản & \bfseries Vai trò \\
 \midrule
 JDK            & 17+ (thử trên 21) & Ngôn ngữ và thư viện chuẩn \\
 java.net       & --   & ServerSocket, Socket TCP \\
@@ -56,8 +83,49 @@ java.nio.file  & --   & Đọc/ghi CSV bằng try-with-resources \\
 git            & 2.x  & Quản lý phiên bản \\
 PowerShell     & --   & Biên dịch và chạy trên Windows \\
 \bottomrule
-\end{tabular*}
+\end{tabular}
+\normalsize
 \end{table}
+
+\bangmota
+  {Bảng gồm ba cột: thành phần, phiên bản và vai trò của từng thành phần trong đồ án.}
+  {Sáu dòng dữ liệu ứng với JDK, java.net, java.util.concurrent, java.nio.file, git và PowerShell.}
+  {Cột phiên bản ghi mức tối thiểu hoặc bản đã dùng; cột vai trò nêu gói, lớp chức năng liên quan.}
+\bangdiengiai
+  {Bảng cho thấy đồ án chỉ dựa trên thư viện chuẩn của Java, không phụ thuộc framework ngoài.}
+  {Các gói java.net, java.util.concurrent và java.nio.file trực tiếp phục vụ mạng TCP, đồng bộ luồng và lưu trữ CSV.}
+
+Bảng~\ref{tab:thamkhao} ánh xạ từng chức năng của chương trình tới tài liệu và vị
+trí tra cứu cụ thể, để người đọc kiểm chứng lại các kỹ thuật đã dùng.
+
+\begin{table}[H]
+\small
+\renewcommand{\arraystretch}{1.1}
+\centering
+\caption{Ánh xạ chức năng của đồ án tới tài liệu tham khảo.}
+\label{tab:thamkhao}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.36\textwidth}>{\raggedright\arraybackslash}p{0.24\textwidth}>{\raggedright\arraybackslash}p{0.34\textwidth}@{}}
+\toprule
+\rowcolor{gray100}\bfseries Chức năng & \bfseries Tài liệu & \bfseries Vị trí tra cứu \\
+\midrule
+\code{synchronized}, \code{ExecutorService}, \code{CopyOnWriteArrayList} & Goetz và cộng sự~\cite{Goetz2006} & Ch.~2, 5 và 8 về an toàn luồng, khối đồng bộ và thread pool \\
+\code{Comparator.thenComparing}, \code{Map}, \code{List} & Oracle~\cite{OracleJava21} & Gói \code{java.util}: \code{Comparator}, \code{Map}, \code{List} \\
+\code{record}, \code{switch} biểu thức, \code{try-with-resources} & Gosling và cộng sự~\cite{JavaSpec21} & §8.10, §14.11 và §14.20.3 của Java SE~21 \\
+\code{ServerSocket}, \code{Socket} & Oracle~\cite{OracleJava21} & Gói \code{java.net}, lớp \code{ServerSocket} và \code{Socket} \\
+\code{Files}, \code{BufferedReader}, \code{Writer} & Oracle~\cite{OracleJava21} & Gói \code{java.nio.file} và \code{java.io} \\
+\code{enum}, lớp bất biến & Bloch~\cite{Bloch2018} & Item~17 (minimize mutability) và Item~34 (enums) \\
+\bottomrule
+\end{tabular}
+\normalsize
+\end{table}
+
+\bangmota
+  {Bảng ánh xạ sáu nhóm chức năng của chương trình tới tài liệu và vị trí tra cứu tương ứng.}
+  {Cột chức năng nêu lớp, cấu trúc dữ liệu hoặc kỹ thuật Java đang dùng trong mã nguồn.}
+  {Cột tài liệu và vị trí ghi rõ chương, mục hoặc gói API cần mở để kiểm chứng.}
+\bangdiengiai
+  {Mỗi chức năng đều có nguồn tham khảo cụ thể, không chỉ nêu tên sách chung chung.}
+  {Bảng giúp người đọc lần theo mã nguồn, tài liệu chính thức và đặc tả ngôn ngữ khi cần kiểm tra.}
 
 \section{Các công trình liên quan}
 
@@ -67,4 +135,4 @@ của đồ án: cùng dùng \code{ServerSocket} và một luồng phục vụ m
 thức đa lệnh có đóng khung thông điệp, và tầng dữ liệu có lưu/khôi phục. Cách
 dùng \code{CopyOnWriteArrayList} cho danh sách người nghe và khoá riêng khi
 phát broadcast tham khảo cách tổ chức của các hệ thống pub/sub nhẹ trong
-\cite{Goetz2006}.
+\cite[Ch.~2, 5, 8]{Goetz2006}.

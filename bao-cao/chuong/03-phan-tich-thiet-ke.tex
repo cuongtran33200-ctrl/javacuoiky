@@ -49,6 +49,14 @@ có trận mới.
 \label{fig:cs}
 \end{figure}
 
+\bangmota
+  {Hình vẽ kiến trúc client--server gồm ba nhóm: trọng tài, máy chủ đa luồng và khán giả.}
+  {Các mũi tên từ trọng tài vào máy chủ gắn nhãn \code{SUBMIT}; các mũi tên từ máy chủ ra khán giả gắn nhãn \code{STANDINGS}.}
+  {Máy chủ nằm ở giữa, giữ trạng thái chung và là đầu mối nhận kết quả rồi phát bảng xếp hạng.}
+\bangdiengiai
+  {Sơ đồ cho thấy nhiều trọng tài và nhiều khán giả cùng kết nối tới một máy chủ qua TCP.}
+  {Luồng dữ liệu một chiều từ trọng tài vào máy chủ và từ máy chủ ra khán giả, đúng với mô hình broadcast của đồ án.}
+
 \section{Bảng lệnh giao thức}
 
 Mỗi lệnh một dòng, phân tách bằng khoảng trắng. Câu trả lời nhiều dòng được
@@ -61,9 +69,9 @@ Mỗi lệnh một dòng, phân tách bằng khoảng trắng. Câu trả lời 
 \centering
 \caption{Bảng lệnh giao thức.}
 \label{tab:lenh}
-\begin{tabular}{@{}>{\bfseries\color{daunavy}\raggedright\arraybackslash}p{0.16\textwidth}>{\color{daumaroon}\raggedright\arraybackslash}p{0.30\textwidth}>{\color{daunavy}\raggedright\arraybackslash}p{0.48\textwidth}@{}}
+\begin{tabular}{@{}>{\bfseries\raggedright\arraybackslash}p{0.16\textwidth}>{\raggedright\arraybackslash}p{0.30\textwidth}>{\raggedright\arraybackslash}p{0.48\textwidth}@{}}
 \toprule
-\rowcolor{gray100}\bfseries\color{daunavy}Lệnh & \bfseries\color{daumaroon}Tham số & \bfseries\color{daunavy}Phản hồi \\
+\rowcolor{gray100}\bfseries Lệnh & \bfseries Tham số & \bfseries Phản hồi \\
 \midrule
 TEAM     & mãĐội tênĐội & \code{OK TEAM <mã>}, lưu đội vào CSV \\
 WATCH    & -- & Đăng ký xem, gửi bảng hiện tại rồi nhận mỗi lần cập nhật \\
@@ -77,6 +85,14 @@ QUIT     & -- & \code{BYE}, đóng kết nối \\
 \end{tabular}
 \normalsize
 \end{table}
+
+\bangmota
+  {Bảng mô tả tám lệnh giao thức theo ba cột: tên lệnh, tham số và phản hồi.}
+  {Mỗi dòng ứng với một lệnh, từ TEAM, WATCH, SUBMIT đến STANDINGS, HISTORY, EXPORT, SCHEDULE, QUIT.}
+  {Cột tham số ghi các trường theo sau tên lệnh; cột phản hồi ghi thông điệp máy chủ trả về.}
+\bangdiengiai
+  {Tám lệnh tách biệt vai trò trọng tài (TEAM, SUBMIT) và khán giả (WATCH, STANDINGS, HISTORY, SCHEDULE).}
+  {Quy ước phản hồi thống nhất cho phép máy khách đọc kết quả theo từng dòng và đóng kết nối bằng QUIT.}
 
 \section{Thiết kế dữ liệu}
 
@@ -177,6 +193,58 @@ biết gì về mạng; tầng lõi (\code{core}) tính toán xếp hạng; tầ
 \label{fig:lop}
 \end{figure}
 
+\bangmota
+  {Hình vẽ sơ đồ lớp chính của hệ thống, chia thành ba tầng: model, core và server.}
+  {Tầng model gồm \code{Tran}, \code{Doi}, \code{DongXepHang}; tầng core gồm \code{BangXepHang}, \code{QuyTacXepHang}.}
+  {Tầng server gồm \code{MayChuBXH}, \code{PhienKhach}, \code{GiaoThuc}, \code{LuuTruCsv} và các quan hệ phụ thuộc.}
+\bangdiengiai
+  {Sơ đồ cho thấy tầng core chỉ phụ thuộc model, còn tầng server gọi vào core và các tiện ích giao thức, lưu trữ.}
+  {Cách chia này giúp logic xếp hạng kiểm thử độc lập với socket và dễ thay đổi giao diện mạng về sau.}
+
+\section{Giải thuật sinh lịch vòng tròn}
+
+Với $n$ đội, lịch vòng tròn một lượt có $n-1$ vòng và tổng số trận được tính
+theo công thức~\eqref{eq:vongtron}. Giải thuật dùng phương pháp vòng tròn
+\en{(circle method)}: cố định một đội, xoay các đội còn lại sau mỗi vòng. Độ
+phức tạp thời gian và bộ nhớ của giải thuật là
+\begin{equation}
+  T(n) = O(n^2), \qquad M(n) = O(n^2).
+  \label{eq:phuclich}
+\end{equation}
+Giải thuật~\ref{alg:lich} mô tả các bước sinh lịch, gồm cả xử lý số đội lẻ bằng
+đội nghỉ \code{BYE}.
+
+\begin{algorithm}[H]
+\caption{Sinh lịch vòng tròn một lượt bằng phương pháp vòng tròn.}
+\label{alg:lich}
+\begin{algorithmic}[1]
+\Require danh sách mã đội $D$ với $|D| \ge 2$
+\Ensure danh sách cặp đấu của lịch
+\State $V \gets$ bản sao của $D$
+\If{$|V|$ là số lẻ}
+  \State thêm đội nghỉ $BYE$ vào $V$
+\EndIf
+\State $n \gets |V|$
+\For{$r=1$ to $n-1$}
+  \For{$i=1$ to $n/2$}
+    \State $a \gets V_i$, $b \gets V_{n+1-i}$
+    \If{$a \ne BYE$ và $b \ne BYE$}
+      \State thêm cặp $(r,a,b)$ vào lịch
+    \EndIf
+  \EndFor
+  \State xoay $V_2,\dots,V_n$ sang phải một vị trí
+\EndFor
+\State \textbf{return} lịch
+\end{algorithmic}
+\end{algorithm}
+
+\bangmota
+  {Giải thuật nhận danh sách mã đội, thêm \code{BYE} nếu số đội lẻ rồi sinh lịch theo từng vòng.}
+  {Mỗi vòng ghép đội đầu với đội cuối, đội thứ hai với đội áp cuối, bỏ qua cặp chứa \code{BYE}.}
+  {Sau mỗi vòng, giải thuật cố định phần tử đầu và xoay các phần tử còn lại sang phải một vị trí.}
+\bangdiengiai
+  {Cách xoay này đảm bảo mỗi cặp đội gặp nhau đúng một lần và không lặp cặp trong toàn bộ lịch.}
+  {Với bốn đội, giải thuật sinh đúng sáu trận; với năm đội, thêm \code{BYE} để sinh đúng mười trận.}
 
 \section{Thiết kế đồng thời}
 

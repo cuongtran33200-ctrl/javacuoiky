@@ -27,15 +27,18 @@
 % vì lớp book không có tuỳ chọn 13pt.
 \IfFontExistsTF{Noto Sans}{%
   \setmainfont{Noto Sans}[Scale=1.08, Ligatures=TeX,
-                          BoldFont={Noto Sans Bold}, ItalicFont={Noto Sans Italic}]
-  \setsansfont{Noto Sans}[Scale=1.08, Ligatures=TeX, BoldFont={Noto Sans Bold}]
+                          BoldFont={Noto Sans Bold}, ItalicFont={Noto Sans Italic},
+                          BoldItalicFont={Noto Sans Bold Italic}]
+  \setsansfont{Noto Sans}[Scale=1.08, Ligatures=TeX,
+                          BoldFont={Noto Sans Bold}, ItalicFont={Noto Sans Italic},
+                          BoldItalicFont={Noto Sans Bold Italic}]
 }{%
   \setmainfont{Latin Modern Roman}[Scale=1.08, Ligatures=TeX]
   \setsansfont{Latin Modern Sans}[Scale=1.08, Ligatures=TeX]
   \PackageWarning{dau}{Khong tim thay phong Noto Sans, dung phong mac dinh}%
 }
 \IfFontExistsTF{Noto Sans Mono}{%
-  \setmonofont{Noto Sans Mono}[Scale=0.92]
+  \setmonofont{Noto Sans Mono}[Scale=0.92, BoldFont={Noto Sans Mono Bold}]
 }{%
   \setmonofont{Latin Modern Mono}[Scale=0.98]
 }
@@ -62,16 +65,18 @@
 \newunicodechar{∞}{\ensuremath{\infty}}
 
 % ---------- Bảng màu DAU --------------------------------------------
+% Toàn bộ chữ in màu đen, nhấn mạnh bằng in đậm. Các màu nền nhạt vẫn
+% được giữ để hộp và bảng dễ đọc; viền dùng xám rất nhạt.
 \RequirePackage[dvipsnames]{xcolor}
-\definecolor{daumaroon}{HTML}{990000}
-\definecolor{daugold}{HTML}{FBAE40}
-\definecolor{daunavy}{HTML}{0E2841}
-\definecolor{forestgreen}{HTML}{0C2F1F}
-\definecolor{agentragreen}{HTML}{196B24}
-\definecolor{charcoal}{HTML}{0E2841}
-\definecolor{gray700}{HTML}{384152}
-\definecolor{gray500}{HTML}{6B7280}
-\definecolor{gray300}{HTML}{DADEE2}
+\definecolor{daumaroon}{HTML}{000000}
+\definecolor{daugold}{HTML}{000000}
+\definecolor{daunavy}{HTML}{000000}
+\definecolor{forestgreen}{HTML}{000000}
+\definecolor{agentragreen}{HTML}{000000}
+\definecolor{charcoal}{HTML}{000000}
+\definecolor{gray700}{HTML}{000000}
+\definecolor{gray500}{HTML}{000000}
+\definecolor{gray300}{HTML}{B8BEC6}
 \definecolor{gray100}{HTML}{F3F4F6}
 \definecolor{lightlime}{HTML}{F0F5D5}
 \definecolor{lightforest}{HTML}{E8F0EA}
@@ -118,17 +123,30 @@
 
 % ---------- Caption -------------------------------------------------
 \RequirePackage{caption}
-\captionsetup{font=small, labelfont={bf,color=daumaroon}, labelsep=period}
+\captionsetup{font={small,bf}, labelfont=bf, labelsep=period}
 \captionsetup[table]{position=top}
-\captionsetup[algorithm]{labelsep=period}
+\captionsetup[algorithm]{font={small,bf}, labelsep=period}
+\renewcommand{\contentsname}{Mục lục}
+\renewcommand{\listfigurename}{Danh mục hình ảnh}
+\renewcommand{\listtablename}{Danh mục bảng}
 
 % ---------- Macro nội tuyến -----------------------------------------
-\newcommand{\en}[1]{{\small\itshape\color{gray500}\textenglish{#1}}}
+\newcommand{\en}[1]{{\small\itshape\textenglish{#1}}}
 % \normalfont đứng trước \ttfamily để mã nội tuyến trong hộp gợi ý
-% (đang in nghiêng) vẫn ra chữ đứng.
-\newcommand{\code}[1]{{\normalfont\ttfamily\color{daumaroon}#1}}
+% (đang in nghiêng) vẫn ra chữ đứng; in đậm để nhấn mạnh.
+\newcommand{\code}[1]{{\normalfont\ttfamily\bfseries#1}}
 \newcommand{\term}[1]{\textbf{#1}}
-\newcommand{\goiy}[1]{{\itshape\color{gray500}Gợi ý: #1}}
+\newcommand{\goiy}[1]{{\itshape\textbf{Gợi ý:} #1}}
+% Mỗi bảng có đúng ba dòng mô tả và hai dòng diễn giải đặt ngay bên dưới.
+\newcommand{\bangmota}[3]{%
+  \par\smallskip\begingroup\raggedright
+  \noindent\textbf{Mô tả:} #1\par
+  \noindent #2\par
+  \noindent #3\par\endgroup}
+\newcommand{\bangdiengiai}[2]{%
+  \par\begingroup\raggedright
+  \noindent\textbf{Diễn giải:} #1\par
+  \noindent #2\par\endgroup}
 \tikzset{soft/.style={drop shadow={black!30, opacity=0.26,
                                     shadow xshift=0.5pt, shadow yshift=-0.7pt}}}
 
@@ -136,13 +154,13 @@
 % Thay cho minted của bản gốc: listings không cần bật -shell-escape
 % nên sinh viên build được ngay trên Overleaf lẫn máy cá nhân.
 \lstdefinestyle{dau}{
-  basicstyle=\ttfamily\small\color{daunavy},
-  keywordstyle=\color{daumaroon}\bfseries,
-  commentstyle=\color{gray500},
-  stringstyle=\color{forestgreen},
-  numbers=left, numberstyle=\tiny\color{gray500}, numbersep=8pt,
+  basicstyle=\ttfamily\small,
+  keywordstyle=\bfseries,
+  commentstyle=\upshape\small,
+  stringstyle=\normalfont,
+  numbers=left, numberstyle=\tiny, numbersep=8pt,
   showstringspaces=false, tabsize=2, breaklines=true, columns=fullflexible,
-  frame=leftline, framerule=2.2pt, rulecolor=\color{daugold},
+  frame=leftline, framerule=2.2pt, rulecolor=\color{gray300},
   backgroundcolor=\color{gray100}, xleftmargin=14pt, framexleftmargin=14pt,
   aboveskip=8pt, belowskip=6pt, lineskip=1pt, keepspaces=true,
 }
@@ -158,38 +176,38 @@
 \newtcolorbox{dinhnghia}[1][]{enhanced, breakable,
   drop shadow={black!25, opacity=0.32}, colback=lightlime, colframe=agentragreen,
   boxrule=0pt, leftrule=3.5pt, arc=2pt, left=6pt, right=6pt, top=4pt, bottom=4pt,
-  fonttitle=\sffamily\footnotesize\bfseries\color{forestgreen}, coltitle=forestgreen,
+  fonttitle=\sffamily\footnotesize\bfseries, coltitle=black,
   attach boxed title to top left={yshift=-2.6mm, xshift=4mm},
   boxed title style={colback=lightlime, boxrule=0pt, sharp corners},
   title={ĐỊNH NGHĨA\ifx\relax#1\relax\else~\textperiodcentered~#1\fi}}
 \newtcolorbox{ghinho}{enhanced, breakable,
   drop shadow={black!25, opacity=0.32}, colback=lightforest, colframe=agentragreen,
   boxrule=0pt, leftrule=3.5pt, arc=2pt, left=6pt, right=6pt, top=4pt, bottom=4pt,
-  fonttitle=\sffamily\footnotesize\bfseries\color{forestgreen},
+  fonttitle=\sffamily\footnotesize\bfseries, coltitle=black,
   attach boxed title to top left={yshift=-2.6mm, xshift=4mm},
   boxed title style={colback=lightforest, boxrule=0pt, sharp corners},
   title={GHI NHỚ}}
 \newtcolorbox{luuy}{enhanced, breakable,
   drop shadow={black!25, opacity=0.32}, colback=lightwarm, colframe=daumaroon,
   boxrule=0pt, leftrule=3.5pt, arc=2pt, left=6pt, right=6pt, top=4pt, bottom=4pt,
-  fonttitle=\sffamily\footnotesize\bfseries\color{daumaroon},
+  fonttitle=\sffamily\footnotesize\bfseries, coltitle=black,
   attach boxed title to top left={yshift=-2.6mm, xshift=4mm},
   boxed title style={colback=lightwarm, boxrule=0pt, sharp corners},
   title={LƯU Ý}}
 \newtcolorbox{chuy}{enhanced, breakable,
   colback=gray100, colframe=gray300, boxrule=0.6pt, arc=2pt,
-  left=6pt, right=6pt, top=4pt, bottom=4pt, fontupper=\small\color{charcoal}}
+  left=6pt, right=6pt, top=4pt, bottom=4pt, fontupper=\small}
 \newtcolorbox{vidu}[1][]{enhanced, breakable,
   colback=white, colframe=daunavy, boxrule=0.8pt, arc=2pt,
   left=6pt, right=6pt, top=4pt, bottom=4pt,
-  fonttitle=\sffamily\footnotesize\bfseries\color{white}, coltitle=white,
-  colbacktitle=daunavy, attach boxed title to top left={yshift=-0.1mm, xshift=4mm},
+  fonttitle=\sffamily\footnotesize\bfseries, coltitle=black,
+  colbacktitle=lightnavy, attach boxed title to top left={yshift=-0.1mm, xshift=4mm},
   boxed title style={boxrule=0pt, arc=1pt},
   title={\refstepcounter{vidu}Ví dụ~\thevidu\ifx\relax#1\relax\else:~#1\fi}}
 \newtcolorbox{muctieu}{enhanced, breakable,
   drop shadow={black!22, opacity=0.28}, colback=lightnavy, colframe=daunavy,
   boxrule=0pt, leftrule=3.5pt, arc=2pt, left=6pt, right=6pt, top=5pt, bottom=5pt,
-  fonttitle=\sffamily\small\bfseries\color{daunavy},
+  fonttitle=\sffamily\small\bfseries, coltitle=black,
   attach boxed title to top left={yshift=-2.8mm, xshift=4mm},
   boxed title style={colback=lightnavy, boxrule=0pt, sharp corners},
   title={MỤC TIÊU CHƯƠNG}}
@@ -197,12 +215,12 @@
 \newtcolorbox{mau}{blanker, breakable,
   borderline west={2.2pt}{0pt}{gray300},
   left=10pt, right=0pt, top=1pt, bottom=1pt,
-  before upper={\par\noindent{\scriptsize\sffamily\color{gray500}%
+  before upper={\par\noindent{\scriptsize\sffamily%
     NỘI DUNG MẪU, hãy thay bằng nội dung của em rồi xoá khối này\par}\vspace{1pt}}}
 % Danh sách tự kiểm có ô vuông.
 % Vẽ ô bằng \framebox thay vì ký hiệu toán $\square$, để không phụ thuộc
 % vào phông toán đang dùng.
-\newcommand{\okvuong}{\raisebox{-0.05em}{\color{daumaroon}\framebox[0.8em]{\rule{0pt}{0.62em}}}}
+\newcommand{\okvuong}{\raisebox{-0.05em}{\framebox[0.8em]{\rule{0pt}{0.62em}}}}
 \newlist{tukiem}{itemize}{1}
 \setlist[tukiem]{label={\okvuong}, leftmargin=2.0em, itemsep=4pt}
 
@@ -214,7 +232,7 @@
                   fill=lightnavy, align=center, inner sep=5pt, font=\footnotesize, soft},
   membox/.style = {rectangle, draw=charcoal, line width=0.5pt, fill=gray100,
                   align=center, inner sep=4pt, font=\scriptsize, soft},
-  flowarr/.style = {-{Stealth[length=2.6mm]}, line width=1.0pt, color=daumaroon},
+  flowarr/.style = {-{Stealth[length=2.6mm]}, line width=1.0pt, color=black},
   startstop/.style = {rectangle, rounded corners, minimum width=2.6cm, minimum height=0.9cm,
                   text centered, draw=daumaroon, fill=lightwarm, font=\footnotesize},
   io/.style = {trapezium, trapezium left angle=70, trapezium right angle=110,
@@ -228,21 +246,31 @@
 
 % ---------- Tiêu đề chương / mục ------------------------------------
 \RequirePackage{titlesec}
+\RequirePackage{titletoc}
+\renewcommand{\thechapter}{\arabic{chapter}}
 \titleformat{\chapter}[display]
   {\sffamily\bfseries}
-  {\flushright\fontsize{52}{52}\selectfont\color{daugold}\thechapter}
+  {\flushright\fontsize{30}{34}\selectfont
+   \if@mainmatter Chương~\thechapter\fi}
   {0pt}
-  {\color{daumaroon}\Huge\filright}
-  [\vspace{2pt}{\color{daugold}\titlerule[2.5pt]}]
+  {\Huge\filright}
+  [\vspace{2pt}{\titlerule[2.5pt]}]
 \titlespacing*{\chapter}{0pt}{0pt}{16pt}
 \titleformat{\section}
-  {\sffamily\Large\bfseries\color{daumaroon}}{\thesection}{0.6em}{}
+  {\sffamily\Large\bfseries}{\thesection}{0.6em}{}
 \titleformat{\subsection}
-  {\sffamily\large\bfseries\color{daunavy}}{\thesubsection}{0.6em}{}
+  {\sffamily\large\bfseries}{\thesubsection}{0.6em}{}
 \titleformat{\subsubsection}
-  {\sffamily\normalsize\bfseries\color{gray700}}{\thesubsubsection}{0.6em}{}
+  {\sffamily\normalsize\bfseries}{\thesubsubsection}{0.6em}{}
 \setcounter{secnumdepth}{3}
 \setcounter{tocdepth}{2}
+
+% Mục lục: chương hiện "Chương 1." và in đậm; các mục con giữ nguyên.
+\titlecontents{chapter}[0pt]
+  {\addvspace{9pt}\sffamily\bfseries}
+  {\ifx\thecontentslabel\empty\else Chương \thecontentslabel.\quad\fi}
+  {}
+  {\titlerule*[0.7pc]{.}\contentspage}
 
 % ---------- Header / footer -----------------------------------------
 \RequirePackage{fancyhdr}
@@ -250,13 +278,13 @@
   \pagestyle{fancy}%
   \fancyhf{}%
   \renewcommand{\headrulewidth}{0.6pt}%
-  \renewcommand{\headrule}{\hbox to\headwidth{\color{daugold}\leaders\hrule height \headrulewidth\hfill}}%
-  \fancyhead[L]{\footnotesize\color{gray500}\nouppercase{\leftmark}}%
-  \fancyhead[R]{\footnotesize\color{gray500}\@rname}%
-  \fancyfoot[L]{\footnotesize\color{gray500}
+  \renewcommand{\headrule}{\hbox to\headwidth{\leaders\hrule height \headrulewidth\hfill}}%
+  \fancyhead[L]{\footnotesize\nouppercase{\leftmark}}%
+  \fancyhead[R]{\footnotesize\@rname}%
+  \fancyfoot[L]{\footnotesize
     Trần Viết Cường -- 2451220025\\
     Nguyễn Xuân Công -- 2451220003}
-  \fancyfoot[R]{\footnotesize\color{gray500}\thepage}%
+  \fancyfoot[R]{\footnotesize\thepage}%
   \renewcommand{\chaptermark}[1]{\markboth{Chương \thechapter.\ ##1}{}}%
 }
 \makeatletter
@@ -338,25 +366,25 @@
 
 \begin{center}
 {\fontsize{13}{16}\selectfont BỘ GIÁO DỤC VÀ ĐÀO TẠO}\\[4pt]
-{\fontsize{15}{18}\selectfont\bfseries\color{daumaroon} TRƯỜNG ĐẠI HỌC KIẾN TRÚC ĐÀ NẴNG}\\[4pt]
-{\fontsize{13}{16}\selectfont\bfseries\color{daunavy} \@sdeptname}\\[6pt]
-{\color{daugold}\rule{5cm}{1.6pt}}\\[1.5cm]
+{\fontsize{15}{18}\selectfont\bfseries TRƯỜNG ĐẠI HỌC KIẾN TRÚC ĐÀ NẴNG}\\[4pt]
+{\fontsize{13}{16}\selectfont\bfseries \@sdeptname}\\[6pt]
+{\rule{5cm}{1.6pt}}\\[1.5cm]
 
 \includegraphics[height=2.6cm]{dau-logo.png}\\[1.5cm]
 
-{\fontsize{14}{17}\selectfont\color{daunavy} \@rname}\\[3pt]
-{\fontsize{11}{14}\selectfont\color{gray500} \@smonhoc}\\[1.4cm]
+{\fontsize{14}{17}\selectfont \@rname}\\[3pt]
+{\fontsize{11}{14}\selectfont \@smonhoc}\\[1.4cm]
 
-{\fontsize{16}{21}\selectfont\bfseries\color{daumaroon}
+{\fontsize{16}{21}\selectfont\bfseries
  \parbox[c][3.2cm][c]{15.0cm}{\centering \@tname}}\\[0.9cm]
 \end{center}
 
 % \parskip phải về 0 ở đây, nếu không gói parskip sẽ đẩy lệch các ô của bảng
 {\fontsize{13}{20}\selectfont\setlength{\parskip}{0pt}\setlength{\parindent}{0pt}
 \begin{flushleft}
-\hspace{0.6cm}\begin{tabular}{@{}>{\bfseries\color{daunavy}}l @{\hspace{0.3cm}}c@{\hspace{0.3cm}}>{\raggedright\arraybackslash\bfseries}p{7.6cm}@{}}
+\hspace{0.5cm}\begin{tabular}{@{}>{\bfseries}l @{\hspace{0.3cm}}c@{\hspace{0.3cm}}>{\raggedright\arraybackslash\bfseries}p{8.2cm}@{}}
 \multicolumn{2}{@{}l@{\hspace{0.3cm}}}{\textbf{Sinh viên thực hiện :}} &
-\begin{tabular}[t]{@{}l@{\hspace{0.5cm}}l@{}}
+\begin{tabular}[t]{@{}l@{\hspace{0.4cm}}l@{}}
 \textbf{Trần Viết Cường} & \textbf{2451220025}\\[-2pt]
 \textbf{Nguyễn Xuân Công} & \textbf{2451220003}
 \end{tabular}\\[4pt]
@@ -368,7 +396,7 @@
 \end{flushleft}}
 \vfill
 \begin{center}
-{\fontsize{13}{16}\selectfont\color{daunavy} \@splace{} \textperiodcentered{} \@ttime}
+{\fontsize{13}{16}\selectfont \@splace{} \textperiodcentered{} \@ttime}
 \end{center}
 \vspace{0.6cm}
 \end{titlepage}}
@@ -386,19 +414,19 @@
     {\includegraphics[width=0.8\paperwidth]{dau-campus.png}};
   \node[anchor=north west] at ([xshift=2cm, yshift=-2cm]current page.north west)
     {\includegraphics[height=1.6cm]{dau-logo.png}};
-  \node[anchor=north west, text=daumaroon, align=left]
+  \node[anchor=north west, align=left]
     at ([xshift=4cm, yshift=-2.25cm]current page.north west)
     {\large\bfseries TRƯỜNG ĐẠI HỌC KIẾN TRÚC ĐÀ NẴNG\\[2pt]
-     {\normalsize\mdseries\color{daunavy}\@sdeptname}};
-  \fill[daumaroon] ([yshift=-9.0cm]current page.north west) rectangle ([yshift=-12.4cm]current page.north east);
-  \fill[daugold]   ([yshift=-12.4cm]current page.north west) rectangle ([yshift=-12.65cm]current page.north east);
-  \node[anchor=west, text=white, align=left, text width=0.80\paperwidth]
+     {\normalsize\mdseries\@sdeptname}};
+  \fill[lightnavy] ([yshift=-9.0cm]current page.north west) rectangle ([yshift=-12.4cm]current page.north east);
+  \fill[gray300]   ([yshift=-12.4cm]current page.north west) rectangle ([yshift=-12.65cm]current page.north east);
+  \node[anchor=west, align=left, text width=0.80\paperwidth]
     at ([xshift=2.4cm, yshift=-10.7cm]current page.north west)
     {\fontsize{17}{23}\selectfont\bfseries \@tname};
-  \node[anchor=north west, text=daunavy, align=left, text width=0.80\paperwidth]
+  \node[anchor=north west, align=left, text width=0.80\paperwidth]
     at ([xshift=2.4cm, yshift=-13.5cm]current page.north west)
     {\renewcommand{\arraystretch}{1.6}%
-     \begin{tabular}{@{}>{\raggedright\arraybackslash\bfseries\color{daumaroon}}p{5.3cm} >{\raggedright\arraybackslash\color{daunavy}}p{8.6cm}@{}}
+     \begin{tabular}{@{}>{\raggedright\arraybackslash\bfseries}p{5.3cm} >{\raggedright\arraybackslash}p{8.6cm}@{}}
         Loại báo cáo: & \@rname\\
         Sinh viên thực hiện: &
         \begin{tabular}[t]{@{}l@{}}
@@ -408,10 +436,10 @@
         Ngành: & \@sCouncil\\
         Giảng viên hướng dẫn: & \@sSupervise\\
      \end{tabular}};
-  \node[anchor=south, text=daunavy, align=center]
+  \node[anchor=south, align=center]
     at ([yshift=1.6cm]current page.south)
     {{\large\itshape Học thật \textperiodcentered{} làm thật \textperiodcentered{} code thật}\\[4pt]
-     {\small\color{gray500}\@splace{} \textperiodcentered{} \@ttime}};
+     {\small\@splace{} \textperiodcentered{} \@ttime}};
 \end{tikzpicture}
 \end{titlepage}}
 
@@ -439,7 +467,7 @@
 \makeatletter
 % Dòng chấm chấm chiếm trọn bề ngang, dùng \hbox to \linewidth để không
 % sinh cảnh báo underfull.
-\newcommand{\dongcham}{\par\noindent\hbox to \linewidth{\color{gray500}\dotfill}}
+\newcommand{\dongcham}{\par\noindent\hbox to \linewidth{\dotfill}}
 \newcommand{\dongchamnhan}[1]{\par\noindent\hbox to \linewidth{#1~\dotfill}}
 \newcommand{\khungnhanxet}[1][8.5cm]{%
 \noindent\begin{tcolorbox}[enhanced, colback=white, colframe=gray300,
@@ -455,8 +483,8 @@
 \AtBeginEnvironment{thebibliography}{\raggedright}
 
 % ---------- hyperref (nạp gần cuối) ---------------------------------
-\RequirePackage[unicode, colorlinks=true, urlcolor=daunavy,
-                citecolor=agentragreen, linkcolor=daumaroon,
+\RequirePackage[unicode, colorlinks=true, urlcolor=black,
+                citecolor=black, linkcolor=black,
                 pdfborder={0 0 0}]{hyperref}
 \RequirePackage{url}
 

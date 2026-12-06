@@ -58,13 +58,25 @@
 \input{chuong/00-tom-tat}
 
 \tableofcontents
+
+\cleardoublepage
+\phantomsection
+\addcontentsline{toc}{chapter}{\listfigurename}
 \listoffigures
+
+\cleardoublepage
+\phantomsection
+\addcontentsline{toc}{chapter}{\listtablename}
 \listoftables
-% Bỏ dòng dưới nếu đồ án của em không có giải thuật nào
+
+% Danh mục giải thuật: đồ án có Giải thuật sinh lịch vòng tròn ở Chương 3.
+\cleardoublepage
+\phantomsection
+\addcontentsline{toc}{chapter}{\listalgorithmname}
 \listofalgorithms
 
 % ---------------------------------------------------------------------
-%  THÂN BÁO CÁO: sáu chương theo quy cách của học phần
+%  THÂN BÁO CÁO: năm chương theo quy cách của học phần
 % ---------------------------------------------------------------------
 \mainmatter
 \dauPageStyle
@@ -74,7 +86,6 @@
 \input{chuong/03-phan-tich-thiet-ke}
 \input{chuong/04-cai-dat}
 \input{chuong/05-ket-qua-danh-gia}
-\input{chuong/06-ket-luan}
 
 % Chương tra cứu quy cách trình bày. XOÁ DÒNG DƯỚI khi nộp bản chính
 % thức, vì đây chỉ là sổ tra cứu chứ không phải một chương của báo cáo.
